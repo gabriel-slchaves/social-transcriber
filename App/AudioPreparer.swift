@@ -59,7 +59,8 @@ struct AudioPreparer {
             throw AudioPreparerError.badResponse
         }
 
-        let destination = temporaryURL(extension: "m4a")
+        let fileExtension = url.pathExtension.isEmpty ? "m4a" : url.pathExtension
+        let destination = temporaryURL(extension: fileExtension)
         try fileManager.moveItem(at: downloadedURL, to: destination)
         return destination
     }
