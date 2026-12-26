@@ -1,0 +1,69 @@
+name: SocialTranscriber
+
+options:
+  bundleIdPrefix: app.gabrielchaves
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+
+packages:
+  ArgmaxOSSSDK:
+    url: https://github.com/argmaxinc/argmax-oss-swift.git
+    from: 1.2.0
+  StreamExtractor:
+    url: https://github.com/tgeselle/SwiftStreamExtractor.git
+    branch: main
+  YouTubeKit:
+    url: https://github.com/alexeichhorn/YouTubeKit.git
+    exactVersion: 0.4.12
+
+targets:
+  SocialTranscriber:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+    dependencies:
+      - package: ArgmaxOSSSDK
+        product: WhisperKit
+      - package: StreamExtractor
+        product: StreamExtractor
+      - package: YouTubeKit
+        product: YouTubeKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.gabrielchaves.socialtranscriber
+        PRODUCT_NAME: SocialTranscriber
+        SWIFT_VERSION: "5.10"
+        IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Social Transcriber
+        INFOPLIST_KEY_UIFileSharingEnabled: YES
+        INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace: YES
+        INFOPLIST_KEY_UIUserInterfaceStyle: Automatic
+        ENABLE_PREVIEWS: YES
+        SUPPORTS_MACCATALYST: NO
+
+  SocialTranscriberTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests
+    dependencies:
+      - target: SocialTranscriber
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.gabrielchaves.socialtranscriber.tests
+        SWIFT_VERSION: "5.10"
+        IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  SocialTranscriber:
+    build:
+      targets:
+        SocialTranscriber: all
+    test:
+      targets:
+        - SocialTranscriberTests
