@@ -28,6 +28,10 @@ struct MediaResolver {
             return ResolvedMedia(url: pageURL, httpHeaders: [:], isAudioOnly: true)
         }
 
+        if MediaURLClassifier.isDirectVideo(pageURL) {
+            return ResolvedMedia(url: pageURL, httpHeaders: [:], isAudioOnly: false)
+        }
+
         if MediaURLClassifier.isYouTube(pageURL) {
             // Local-only mode: never use YouTubeKit's optional remote extraction service.
             let video = YouTube(url: pageURL, methods: [.local])
