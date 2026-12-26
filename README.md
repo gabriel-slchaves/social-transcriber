@@ -1,61 +1,50 @@
 # Social Transcriber
 
-**On-device, open-source transcription for iPhone.** Paste or import a public media link, extract the audio on the device, and transcribe it with WhisperKit locally.
+**On-device, open-source transcription for iPhone.** Paste a public media link, or import audio/video from Files or Photos. Media preparation and Whisper inference run locally on the iPhone.
 
-- No transcription API, cloud worker, database, analytics, or account.
-- Whisper inference runs on the iPhone using Core ML / Apple hardware acceleration.
-- Media extraction and conversion run on the device.
-- Transcripts and history remain in the app's local Documents directory.
-- The Whisper model is downloaded once on first use; after it is cached, transcription can run offline for imported files.
+## Privacy and cost model
 
-## Current scope
+- No backend, cloud transcription API, analytics, user account, database, or telemetry.
+- Whisper runs on-device using WhisperKit/Core ML.
+- Audio extracted from a URL is downloaded directly to the iPhone, then transcribed locally.
+- Imported files from Files or Photos are handled locally.
+- Transcripts and history are stored in the app's Documents directory.
+- The Whisper model is downloaded once from its public model repository; later transcription can run offline for imported files.
+- Network is required to fetch a remote URL and for the first model download. Local means audio processing and inference do not leave the device; the source platform still receives a normal request for the media.
 
-The first iOS build supports:
-- YouTube URLs through the local-only extraction mode of YouTubeKit.
-- Other public pages through SwiftStreamExtractor's native HTML/WebKit extractors, when the page exposes a downloadable media stream.
-- Direct audio/video URLs.
-- Audio/video files imported from Files.
+## Input methods
 
-No extractor can promise every social platform. Private/login-gated posts, DRM, expiring streams, and platform changes may prevent extraction. The app never asks for social-account passwords and does not bypass DRM.
+1. Paste a public link in the app.
+2. Import an audio or video file from the iOS Files picker.
+3. Select a video from the iOS Photos picker.
 
-## Build
+When a social platform blocks extraction, save/export the media to Files or Photos and import it. Private/login-gated posts, DRM-protected streams, expiring links, and platform changes may prevent link extraction. The app does not ask for social-account passwords and does not bypass DRM.
 
-Requirements:
+Local file preparation uses AVFoundation to convert media to M4A before transcription. Common audio and video files are supported when iOS can decode them.
+
+## Build requirements
+
+- macOS 14+
 - Xcode 16+
 - iOS 16+
-- An Apple Account (free account is enough for personal sideloading)
+- XcodeGen
 
-1. Install [XcodeGen](https://github.com/yonaskolb/XcodeGen).
-2. Run `xcodegen generate` in this repository.
-3. Open `SocialTranscriber.xcodeproj` in Xcode.
-4. Select your iPhone and a Personal Team under Signing & Capabilities.
-5. Build and run.
+Install XcodeGen with Homebrew, run `xcodegen generate`, open `SocialTranscriber.xcodeproj`, select your iPhone, set your Apple Account under Signing & Capabilities, and build/run.
 
-The first transcription downloads the selected WhisperKit model from its public model repository. This is a one-time model download; media is fetched directly by the iPhone and transcription stays on-device.
+## Install outside the App Store
 
-## Install without the App Store (Fedora)
+For personal use without the paid Apple Developer Program, use [SideStore](https://sidestore.io/) and [iloader](https://iloader.app/) from a computer:
 
-For a free personal installation, use [SideStore](https://sidestore.io/) and [iloader](https://iloader.app/):
-
-1. Install `usbmuxd` and the Fedora RPM for iloader.
+1. On Fedora, install `usbmuxd` and the compatible iloader RPM.
 2. Connect the iPhone by USB, trust the computer, and use iloader to install SideStore.
-3. Finish SideStore setup on the iPhone and install the IPA produced by the GitHub Actions workflow.
-4. A free Apple signing profile expires after seven days. SideStore can refresh it on the iPhone using LocalDevVPN; keep SideStore and LocalDevVPN available.
+3. Configure SideStore on iPhone and install a signed IPA.
+4. With a free Apple account, sideloaded apps require periodic re-signing (typically every 7 days). SideStore can refresh over Wi-Fi using its local VPN workflow.
 
-See the official [SideStore prerequisites](https://docs.sidestore.io/docs/installation/prerequisites) and [installation guide](https://docs.sidestore.io/docs/installation/install). SideStore's initial installation requires a computer; routine refreshes can be done on the iPhone.
+See the [SideStore prerequisites](https://docs.sidestore.io/docs/installation/prerequisites) and [installation guide](https://docs.sidestore.io/docs/installation/install).
 
-## Build an unsigned IPA
+## GitHub Actions build
 
-The GitHub Actions workflow builds an unsigned device IPA on a macOS runner. Download the `SocialTranscriber-unsigned-ipa` workflow artifact and import it with iloader / SideStore. The IPA must be signed for your device by the sideloading tool; an unsigned IPA cannot be installed directly by iOS.
-
-## Privacy
-
-The app has no backend and no telemetry. Network access is used only to:
-- request the media page/stream you submit;
-- download the Whisper model the first time you select it;
-- resolve Swift package dependencies during development/build.
-
-Audio files, model execution, transcript text, and history stay on the iPhone. If a source platform itself receives your request, that is ordinary access to the source page, not an upload to this project.
+The workflow builds an unsigned device IPA on a macOS runner and uploads it as the `SocialTranscriber-unsigned-ipa` workflow artifact. The IPA must be signed for your device by SideStore/iloader; iOS cannot install an unsigned IPA directly.
 
 ## Open-source components
 
@@ -63,8 +52,8 @@ Audio files, model execution, transcript text, and history stay on the iPhone. I
 - [YouTubeKit](https://github.com/alexeichhorn/YouTubeKit) — MIT
 - [SwiftStreamExtractor](https://github.com/tgeselle/SwiftStreamExtractor) — MIT
 
-See each dependency for its license and attribution terms. This repository is MIT-licensed.
+The app itself is licensed under MIT. See upstream projects for their current licenses and notices.
 
 ## Status
 
-The source project and CI build configuration are being established. A successful iOS build and on-device tests are required before calling a release fully verified.
+The first source version, local Files/Photos import flows, basic tests, and unsigned IPA workflow are committed. A successful macOS/Xcode build and on-device verification are still required before calling a release tested.
